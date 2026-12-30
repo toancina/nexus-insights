@@ -578,15 +578,15 @@
                 </div>
                 <div class="page-actions">
                     <div class="rp-min">
-                        <label class="rp-min-check" title="Leaves champions you've barely played off the lists. The role win rates still count every game.">
-                            <input type="checkbox" id="rolesHideFew">
-                            <span>Hide champions with fewer than</span>
+                        <label class="rp-min-check">
+                            <input type="checkbox" id="rolesHideOnce">
+                            <span>Hide champions played once (1–0)</span>
                         </label>
-                        <input type="range" id="rolesMinSlider" min="2" max="50" step="1" aria-label="Fewest games to be listed">
+                        <span class="rp-min-label">Minimum games</span>
+                        <input type="range" id="rolesMinSlider" min="1" max="50" step="1" aria-label="Fewest games to be listed">
                         <span class="skins-dim-box">
-                            <input type="number" id="rolesMinGames" min="2" max="50" step="1" inputmode="numeric"
-                                   aria-label="Fewest games to be listed, typed" title="Type a number from 2 to 50 and press Enter">
-                            <span>games</span>
+                            <input type="number" id="rolesMinGames" min="1" max="50" step="1" inputmode="numeric"
+                                   aria-label="Fewest games to be listed, typed" title="Type a number from 1 to 50 and press Enter">
                         </span>
                     </div>
                 </div>

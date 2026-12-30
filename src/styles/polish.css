@@ -1217,10 +1217,12 @@ body.modal-open .page-scroll { overflow: hidden; }
     color: var(--text-secondary);
     cursor: pointer;
 }
+.rp-min-check:has(input:disabled) { cursor: default; opacity: 0.6; }
+.rp-min-label { margin-left: var(--s3); color: var(--text-secondary); }
 .rp-min input[type="checkbox"],
 .rp-min input[type="range"] { accent-color: var(--accent-primary); cursor: pointer; }
 .rp-min input[type="range"] { width: 160px; }
-.rp-min input:disabled { opacity: 0.4; cursor: default; }
+.rp-min input:disabled { cursor: default; }
 .rp-card { padding: var(--s4); }
 .rp-head,
 .rp-champ {
