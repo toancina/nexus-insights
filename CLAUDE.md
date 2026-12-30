@@ -771,9 +771,12 @@ games only) and the 5 champions with the best win rate in that role.
 - Games: `window.championPoolMatches`, like Champions and Teammates (game-mode
   + period filters, remakes out), so the champion and role dropdowns are
   disabled there. Re-renders when filters change while open.
-- "At least N games" (1 / 3 / 5 / 10 / 20, default 10, localStorage
-  `nexus.rolesMinGames`) decides which champions qualify, so a 1–0 pick
-  doesn't top the list. A list under 5 says why. Ties go to more games.
+- "Hide champions with fewer than N games": a checkbox (on by default,
+  localStorage `nexus.rolesHideFewGames`) with a slider and a number box
+  (2–50, default 10, `nexus.rolesMinGames`), so a 1–0 pick doesn't top the
+  list; 2 hides champions played once. Off lists every champion. It only
+  affects the champion lists, never a role's own record. A list under 5 says
+  why. Ties go to more games.
 
 ### Game report (2026-10, issue #9)
 
