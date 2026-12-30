@@ -14,11 +14,11 @@ const { wrTextColor, LOW_SAMPLE } = require('./winRateColor');
 
 const TOP_CHAMPIONS = 5;
 const MIN_GAMES_KEY = 'nexus.rolesMinGames';
-const HIDE_KEY = 'nexus.rolesHideFewGames';
-// 2 hides champions played once; the slider and the box in index.html match
-const MIN_GAMES_LOW = 2;
+const HIDE_KEY = 'nexus.rolesHidePlayedOnce';
+// The slider and the box in index.html have the same range
+const MIN_GAMES_LOW = 1;
 const MIN_GAMES_HIGH = 50;
-const DEFAULT_MIN_GAMES = 10;
+const DEFAULT_MIN_GAMES = 1;
 
 const ICONS = { TOP: 'top', JUNGLE: 'jungle', MIDDLE: 'middle', BOTTOM: 'bottom', UTILITY: 'utility' };
 
@@ -36,7 +36,10 @@ function parseMinGames(value) {
 }
 
 let minGames = parseMinGames(store.get(MIN_GAMES_KEY)) ?? DEFAULT_MIN_GAMES;
-let hideFew = store.get(HIDE_KEY) !== '0';
+let hideOnce = store.get(HIDE_KEY) !== '0';
+
+/** The two controls are separate; a champion has to pass both. */
+const gamesNeeded = (min, hidePlayedOnce) => Math.max(min, hidePlayedOnce ? 2 : 1);
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -64,8 +67,9 @@ function championRow(c, i) {
 function shortListNote(role) {
     const found = role.champions.length;
     if (!role.games || found >= TOP_CHAMPIONS) return '';
-    if (!hideFew) return `<p class="rp-note">You've only played ${plural(found, 'champion')} here.</p>`;
-    const need = `${minGames}+ games`;
+    const least = gamesNeeded(minGames, hideOnce);
+    if (least === 1) return `<p class="rp-note">You've only played ${plural(found, 'champion')} here.</p>`;
+    const need = `${least}+ games`;
     return `<p class="rp-note">${found ? `Only ${plural(found, 'champion')} with ${need} here.` : `No champion with ${need} here.`}</p>`;
 }
 
@@ -89,11 +93,15 @@ function roleCard(role, i) {
 
 /** Show the current setting; leaves the box alone while it is being typed in. */
 function syncControls() {
-    const [check, slider, box] = ['rolesHideFew', 'rolesMinSlider', 'rolesMinGames'].map(id => document.getElementById(id));
-    check.checked = hideFew;
+    const [check, slider, box] = ['rolesHideOnce', 'rolesMinSlider', 'rolesMinGames'].map(id => document.getElementById(id));
+    // From 2 games up the slider already hides champions played once
+    check.disabled = minGames > 1;
+    check.checked = hideOnce || minGames > 1;
+    check.closest('label').title = minGames > 1
+        ? `Champions played once are already hidden: the minimum is ${minGames} games`
+        : 'Hides champions with a single game, like 1–0, which always show 100% or 0%. The role win rates still count every game.';
     slider.value = minGames;
     if (document.activeElement !== box) box.value = minGames;
-    slider.disabled = box.disabled = !hideFew;
 }
 
 function wire() {
@@ -101,9 +109,9 @@ function wire() {
     if (!box || box.dataset.wired) return;
     box.dataset.wired = '1';
 
-    document.getElementById('rolesHideFew').addEventListener('change', (e) => {
-        hideFew = e.target.checked;
-        store.set(HIDE_KEY, hideFew ? '1' : '0');
+    document.getElementById('rolesHideOnce').addEventListener('change', (e) => {
+        hideOnce = e.target.checked;
+        store.set(HIDE_KEY, hideOnce ? '1' : '0');
         openRolesPanel();
     });
     const setMin = (n) => {
@@ -136,9 +144,9 @@ function openRolesPanel() {
         host.innerHTML = '<div class="tm-empty">No games with the current filters.</div>';
         return;
     }
-    host.innerHTML = roleWinRates(games, { minGames: hideFew ? minGames : 1, limit: TOP_CHAMPIONS }).map(roleCard).join('');
+    host.innerHTML = roleWinRates(games, { minGames: gamesNeeded(minGames, hideOnce), limit: TOP_CHAMPIONS }).map(roleCard).join('');
 }
 
 window.openRolesPanel = openRolesPanel;
 
-module.exports = { openRolesPanel, parseMinGames };
+module.exports = { openRolesPanel, parseMinGames, gamesNeeded };
