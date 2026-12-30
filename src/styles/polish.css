@@ -1081,6 +1081,7 @@ body.modal-open .page-scroll { overflow: hidden; }
 .champions-detail,
 .ch-card,
 .teammates-list,
+.rp-card,
 .role-breakdown,
 .death-map,
 .lane-gap,
@@ -1194,6 +1195,72 @@ body.modal-open .page-scroll { overflow: hidden; }
        scrolling past above the header */
     top: calc(-1 * var(--gutter));
     z-index: var(--z-sticky);
+}
+
+/* Roles: one card per role, best win rate first */
+.roles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: var(--s3);
+}
+.rp-card { padding: var(--s4); }
+.rp-head,
+.rp-champ {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+}
+.rp-role {
+    margin: 0;
+    font-size: 16px;
+    color: var(--text-primary);
+}
+.rp-pos {
+    flex: none;
+    width: 14px;
+    color: var(--text-tertiary);
+    font-size: var(--t-small);
+    text-align: center;
+}
+.rp-record {
+    color: var(--text-tertiary);
+    font-variant-numeric: tabular-nums;
+}
+.rp-wr { font-variant-numeric: tabular-nums; }
+.rp-wr.is-low { opacity: 0.6; }
+.rp-head .rp-record,
+.rp-champ .rp-record { margin-left: auto; }
+.rp-head .rp-wr { font-size: 18px; }
+.rp-modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s1) var(--s3);
+    margin-top: var(--s3);
+    color: var(--text-secondary);
+    font-size: var(--t-small);
+}
+.rp-mode { white-space: nowrap; }
+.rp-champs {
+    margin: var(--s3) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--t-body);
+}
+.rp-champ {
+    padding: var(--s2) 0;
+    border-top: 1px solid var(--line);
+}
+.rp-champ .rp-wr { min-width: 42px; text-align: right; }
+.rp-name {
+    overflow: hidden;
+    color: var(--text-primary);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.rp-note {
+    margin: var(--s3) 0 0;
+    color: var(--text-tertiary);
+    font-size: var(--t-small);
 }
 
 /* Chat fills its page; the messages scroll inside. Bubbles keep a readable

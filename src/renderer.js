@@ -40,6 +40,7 @@ window.require('./components/roleBreakdown');  // registers renderRoleBreakdown 
 window.require('./components/deathMapPanel');  // registers renderDeathMap (map under Death Review)
 window.require('./components/championsPanel'); // registers openChampionsPanel (Champions page)
 window.require('./components/teammatesPanel'); // registers openTeammatesPanel (Teammates page)
+window.require('./components/rolesPanel');     // registers openRolesPanel (Roles page)
 window.require('./components/liveGamePanel');  // registers openLiveGamePanel (Live page, #59)
 window.require('./components/periodFilter');   // registers updatePeriodDropdown, applyPeriodFilter, renderPatchWinRates
 window.require('./components/sampleGames');    // Settings → sample games: runSampleDownload, loadSampleRows, holds
@@ -802,6 +803,10 @@ window.renderFilteredMatches = async function (opts = {}) {
         if (mateTab && mateTab.style.display !== 'none' && typeof window.openTeammatesPanel === 'function') {
             window.openTeammatesPanel();
         }
+        const rolesTab = document.getElementById('roles-tab');
+        if (rolesTab && rolesTab.style.display !== 'none' && typeof window.openRolesPanel === 'function') {
+            window.openRolesPanel();
+        }
 
         // Keep Time Analytics (calendar, time-of-day, best day, stamina, streaks) in sync
         window._calendarFilteredMatches = statsMatches;
@@ -1185,11 +1190,12 @@ const TOP_TABS = {
     coaching:  { panel: 'coaching-tab',  nav: 'navCoaching'  },
     chat:      { panel: 'chat-tab',      nav: 'navChat'      },
     skins:     { panel: 'skins-tab',     nav: 'navSkins'     },
+    roles:     { panel: 'roles-tab',     nav: 'navRoles'     },
 };
 
 // Pages that show the shared top bar (#52), with the filters each one ignores:
-// Champions and Teammates list every champion and have no role filter of their own
-// (Champions has role chips), so those dropdowns are shown disabled there.
+// Champions, Teammates and Roles list every champion and have no role filter of
+// their own (Champions has role chips), so those dropdowns are shown disabled there.
 const IGNORES_CHAMP_ROLE = {
     champFilter: 'lists every champion, so the champion filter doesn\'t apply here',
     roleFilter:  'doesn\'t use the role filter',
@@ -1199,12 +1205,13 @@ const TOP_BAR_PAGES = {
     history:   {},
     champions: IGNORES_CHAMP_ROLE,
     teammates: IGNORES_CHAMP_ROLE,
+    roles:     { champFilter: IGNORES_CHAMP_ROLE.champFilter, roleFilter: 'always shows every role' },
 };
 
 function updateTopBar(tab) {
     const page = TOP_BAR_PAGES[tab];
     document.body.classList.toggle('has-top-bar', !!page);
-    const pageName = { champions: 'The Champions page', teammates: 'The Teammates page' }[tab];
+    const pageName = { champions: 'The Champions page', teammates: 'The Teammates page', roles: 'The Roles page' }[tab];
     for (const id of ['champFilter', 'roleFilter']) {
         const el = document.getElementById(id);
         if (!el) continue;
@@ -1272,6 +1279,10 @@ window.switchTopTab = function (tab) {
 
     if (tab === 'teammates' && typeof window.openTeammatesPanel === 'function') {
         window.openTeammatesPanel();
+    }
+
+    if (tab === 'roles' && typeof window.openRolesPanel === 'function') {
+        window.openRolesPanel();
     }
 };
 

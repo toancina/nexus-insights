@@ -76,10 +76,13 @@
         <button class="nav-drawer-btn" id="navSkins" onclick="switchTopTab('skins')">
             <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11.5" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></span><span class="nav-text">Skins</span>
         </button>
+        <button class="nav-drawer-btn" id="navRoles" onclick="switchTopTab('roles')">
+            <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a4 4 0 0 0 4 4M17 6h3v1a4 4 0 0 1-4 4"/></svg></span><span class="nav-text">Roles</span>
+        </button>
     </nav>
 
     <!-- Shared top bar (#52): Riot ID, Sync and the filters, on every page they
-         apply to (Analytics, Match History, Champions, Teammates) and pinned under
+         apply to (Analytics, Match History, Champions, Teammates, Roles) and pinned under
          the title bar while the page scrolls. switchTopTab shows or hides it.
          Element ids are unchanged, so filtersPanel, periodFilter, syncPanel and
          renderFilteredMatches work as before. -->
@@ -562,6 +565,25 @@
                     <button type="button" class="coach-btn" id="skinBgReset" hidden>Use skin background</button>
                 </div>
             </div>
+        </section>
+    </div>
+
+    <!-- Roles Tab — components/rolesPanel.js -->
+    <div id="roles-tab" class="page-tab" style="display:none;">
+        <section class="page">
+            <header class="page-header">
+                <div class="page-heading">
+                    <h2 class="page-title">Roles</h2>
+                    <p class="page-desc">Your roles from best to worst win rate, with your 5 best champions in each, for the current game-mode and period filters.</p>
+                </div>
+                <div class="page-actions">
+                    <div class="champ-filter-wrapper">
+                        <select id="rolesMinGames" aria-label="Fewest games a champion needs to be listed"
+                                title="Champions with fewer games in a role aren't listed there"></select>
+                    </div>
+                </div>
+            </header>
+            <div class="roles-grid" id="rolesList"></div>
         </section>
     </div>
 

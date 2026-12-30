@@ -169,3 +169,33 @@ test('championDetail rune rows carry edge and edgeMargin (points vs the champion
     const perfect = C.championDetail([...[1, 1, 1].map((w, i) => g(w, 8010, i)), g(0, 8021, 9)], 'Yorick').runes.find(r => r.keystone === 8010);
     assert.ok(perfect.edgeMargin > 0);
 });
+
+test('roleWinRates: roles best first, modes that have games, champions with enough games', () => {
+    const { roleWinRates } = require('../src/services/championStats');
+    const games = (n, wins, over) => Array.from({ length: n }, (_, i) => makeMatch({ ...over, win: i < wins ? 1 : 0 }));
+    const rows = roleWinRates([
+        ...games(4, 3, { teamPosition: 'UTILITY', championName: 'Sona', queueId: 440 }),
+        ...games(2, 2, { teamPosition: 'UTILITY', championName: 'Lux', queueId: 400 }),
+        ...games(8, 6, { teamPosition: 'UTILITY', championName: 'Thresh', queueId: 700 }),
+        ...games(4, 1, { teamPosition: 'TOP', championName: 'Sona', queueId: 710 }),
+        ...games(3, 3, { teamPosition: '', championName: 'Ahri' }),
+    ], { minGames: 3 });
+
+    assert.deepEqual(rows.map(r => r.role).slice(0, 2), ['UTILITY', 'TOP']);
+    assert.equal(rows.length, 5);                       // roles with no games stay, last
+    assert.deepEqual([rows[4].games, rows[4].winRate, rows[4].champions], [0, null, []]);
+
+    const [support, top] = rows;
+    assert.deepEqual([support.wins, support.losses], [11, 3]);
+    assert.deepEqual(support.modes.map(m => [m.key, m.wins, m.losses]), [['flex', 3, 1], ['normal', 8, 2]]);
+    assert.deepEqual(top.modes.map(m => m.key), ['premade']);
+    // Lux has too few games; Thresh and Sona tie at 75%, more games first
+    assert.deepEqual(support.champions.map(c => c.champion), ['Thresh', 'Sona']);
+    assert.deepEqual([top.champions[0].wins, top.champions[0].losses], [1, 3]);   // that role's games only
+});
+
+test('roleWinRates: at most `limit` champions', () => {
+    const { roleWinRates } = require('../src/services/championStats');
+    const list = ['A', 'B', 'C', 'D', 'E', 'F'].map(championName => makeMatch({ championName }));
+    assert.equal(roleWinRates(list, { minGames: 1 })[0].champions.length, 5);
+});

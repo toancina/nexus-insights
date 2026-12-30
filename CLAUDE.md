@@ -83,6 +83,7 @@ src/
 │   ├── itemKinds.js           # Which items count as a build (Champions + Live)
 │   ├── championsPanel.js      # Champions page (numbers: services/championStats.js)
 │   ├── teammatesPanel.js      # Teammates page (#11)
+│   ├── rolesPanel.js          # Roles page: roles by win rate + best champions
 │   ├── skins.js / skinsPanel.js   # Skins data + Skins page
 │   ├── statHistory.js         # Click-a-card history chart
 │   ├── winRateColor.js        # Win-rate colour scale
@@ -153,9 +154,9 @@ src/
 
 - **Dark theme** throughout, with gold/teal CSS custom property accents
 - **Title bar**: Nexus logo + name on the left, ⟳ update button and ⚙ settings (SVG) top-right
-- **Left nav rail** (always visible): Analytics (default), Match History, Champions, Teammates (one line in the 78px rail: `white-space: nowrap`, #87), Live, Coaching, Chat, Skins
+- **Left nav rail** (always visible): Analytics (default), Match History, Champions, Teammates (one line in the 78px rail: `white-space: nowrap`, #87), Live, Coaching, Chat, Skins, Roles
 - **Analytics tab**:
-  - The **shared top bar** (#52) above the page: Summoner Name # Tag, "Sync Matches", game-mode / period / champion / role filters, and the sync progress bar. Shown on Analytics, Match History, Champions and Teammates, pinned under the title bar while scrolling
+  - The **shared top bar** (#52) above the page: Summoner Name # Tag, "Sync Matches", game-mode / period / champion / role filters, and the sync progress bar. Shown on Analytics, Match History, Champions, Teammates and Roles, pinned under the title bar while scrolling
   - 9 analytical sub-tabs (pill-button row): Overview · Lane Phase · Combat · Death Review · Objectives · Vision · Economy · Macro · Consistency
   - Stat cards grid below the sub-tabs — each card shows value, rank benchmark colour, and a trend arrow vs. the previous period
   - Ranked Solo/Duo and Ranked Flex cards (rank emblem image + tier text + W-L-WR%)
@@ -410,7 +411,7 @@ DB path: `%APPDATA%/nexus-insights/nexus_data.sqlite`
 | `showToast(title, msg, duration)` | Toast notification (exposed on `window`) |
 | `showSetupModal(isFirstTime)` | First-time config / Settings modal |
 | `saveSetup()` | Validate + persist config, reload app |
-| `switchTopTab(tab)` | Switch page (`TOP_TABS`: analytics, history, champions, teammates, live, coaching, chat, skins) |
+| `switchTopTab(tab)` | Switch page (`TOP_TABS`: analytics, history, champions, teammates, live, coaching, chat, skins, roles) |
 | `loadMatchHistory()` | Load + render matches from DB |
 | `renderMatchHistory()` | Render match card list |
 | `loadMoreMatches()` / `loadAllMatches()` | Pagination controls |
@@ -760,6 +761,20 @@ items, ranked by average item WPA (#89).
   way. The sort is a module variable, so it survives filter changes until
   the app restarts.
 
+### Roles page (2026-12)
+
+`components/rolesPanel.js` + `championStats.roleWinRates` (pure, tested). Nav
+button below Skins. One card per role, best win rate first: record, win rate
+per game mode (Solo/Duo, Flex, Premade, Normal; the filter's groups, modes with
+games only) and the 5 champions with the best win rate in that role.
+
+- Games: `window.championPoolMatches`, like Champions and Teammates (game-mode
+  + period filters, remakes out), so the champion and role dropdowns are
+  disabled there. Re-renders when filters change while open.
+- "At least N games" (1 / 3 / 5 / 10 / 20, default 10, localStorage
+  `nexus.rolesMinGames`) decides which champions qualify, so a 1–0 pick
+  doesn't top the list. A list under 5 says why. Ties go to more games.
+
 ### Game report (2026-10, issue #9)
 
 In every expanded match row, under the timeline (`components/gameReportPanel.js`,
@@ -1071,8 +1086,8 @@ Under the Lane Phase cards: average gold and XP minus your lane opponent's
   filtersPanel / periodFilter / syncPanel / renderFilteredMatches didn't move.
 - `switchTopTab` → `updateTopBar(tab)` (renderer.js) toggles
   `body.has-top-bar` for `TOP_BAR_PAGES` (analytics, history, champions,
-  teammates) and disables `#champFilter` / `#roleFilter` with an explaining
-  title on Champions and Teammates, which ignore them. `<body>` starts with the
+  teammates, roles) and disables `#champFilter` / `#roleFilter` with an explaining
+  title on Champions, Teammates and Roles, which ignore them. `<body>` starts with the
   class, since Analytics is the first page.
 - **Page scroll area (#80):** the window never scrolls (`html, body`
   overflow hidden, body a flex column). `.top-bar` sits in the flow below
@@ -1140,7 +1155,7 @@ The sliding drawer is gone. `#navDrawer` carries `nav-rail` and is always
 visible (78px, `--nav-rail-width`; `body` is padded by that). Buttons stack
 icon over label. `openNavDrawer/closeNavDrawer/toggleNavDrawer` in renderer.js
 are kept as no-ops so older callers don't break. Pages: Analytics, Match
-History, Champions, Teammates, Live, Coaching, Chat, Skins (`TOP_TABS` in renderer.js).
+History, Champions, Teammates, Live, Coaching, Chat, Skins, Roles (`TOP_TABS` in renderer.js).
 
 ### Chat page (Ollama, or a cloud API key) — 2026-10
 

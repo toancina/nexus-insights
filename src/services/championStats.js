@@ -77,6 +77,41 @@ function roleTable(matches) {
         .sort(byGamesDesc);
 }
 
+const LANE_ROLES = ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY'];
+
+/** The game-mode filter's groups; Normal is every queue not named here. */
+const MODES = [
+    { key: 'solo',    label: 'Solo/Duo', has: q => q === 420 },
+    { key: 'flex',    label: 'Flex',     has: q => q === 440 },
+    { key: 'premade', label: 'Premade',  has: q => q === 710 },
+    { key: 'normal',  label: 'Normal',   has: q => ![420, 440, 710].includes(q) },
+];
+
+const byWinRateDesc = (a, b) => (b.winRate ?? -1) - (a.winRate ?? -1) || b.games - a.games;
+
+/**
+ * The Roles page: all five roles, best win rate first. Each has its record
+ * per game mode (modes with games only) and its `limit` best champions by win
+ * rate among those with at least `minGames` games in that role. Ties go to
+ * more games. Games with no position are left out.
+ */
+function roleWinRates(matches, { minGames = 10, limit = 5 } = {}) {
+    return LANE_ROLES.map(role => {
+        const games = matches.filter(m => m.teamPosition === role);
+        return {
+            role, label: roleLabel(role), ...summarize(games),
+            modes: MODES
+                .map(({ key, label, has }) => ({ key, label, ...summarize(games.filter(m => has(m.queueId))) }))
+                .filter(m => m.games > 0),
+            champions: [...groupBy(games, m => m.championName || null)]
+                .map(([champion, list]) => ({ champion, ...summarize(list) }))
+                .filter(c => c.games >= minGames)
+                .sort(byWinRateDesc)
+                .slice(0, limit),
+        };
+    }).sort(byWinRateDesc);
+}
+
 /** One row per champion, most played first. */
 function championTable(matches) {
     return [...groupBy(matches, m => m.championName)]
@@ -206,4 +241,4 @@ function championDetail(matches, champion, { role = null, isCoreItem = id => id 
     };
 }
 
-module.exports = { summarize, championTable, championDetail, matchupFor, roleTable, sortRows, roleLabel, ROLE_LABELS };
+module.exports = { summarize, championTable, championDetail, matchupFor, roleTable, roleWinRates, sortRows, roleLabel, ROLE_LABELS };
